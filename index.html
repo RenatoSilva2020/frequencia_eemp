@@ -661,23 +661,6 @@
       </nav>
 
       <!-- FILTROS -->
-      <div class="selection-group">
-        <span class="selection-label">Turno</span>
-        <div class="btn-grid" id="grid-turno">
-          <button class="btn-choice" onclick="setSelecao('turno', 'Manhã', this)">MANHÃ</button>
-          <button class="btn-choice" onclick="setSelecao('turno', 'Tarde', this)">TARDE</button>
-          <button class="btn-choice" onclick="setSelecao('turno', 'Noite', this)">NOITE</button>
-        </div>
-      </div>
-
-      <div class="selection-group" id="bloco-unidade" style="display: none;">
-        <span class="selection-label">Unidade</span>
-        <div class="btn-grid" id="grid-unidade">
-          <button class="btn-choice" onclick="setSelecao('unidade', 'Sede', this)">SEDE</button>
-          <button class="btn-choice" onclick="setSelecao('unidade', 'Morada Nova', this)">MORADA NOVA</button>
-        </div>
-      </div>
-
       <div class="selection-group" id="bloco-data" style="display:none;">
         <span class="selection-label">Data de Referência</span>
         <input type="date" id="input-data" onchange="atualizarInterface()">
@@ -864,7 +847,10 @@
     let alteracoesNaoSalvas = false;
 
     window.onload = () => {
-      google.script.run.withSuccessHandler(res => { dbTurmas = res; }).getTurmasDisponiveis();
+      google.script.run.withSuccessHandler(res => { 
+        dbTurmas = res || []; 
+        atualizarInterface();
+      }).getTurmasDisponiveis();
       
       const hoje = new Date();
       const tzOffset = hoje.getTimezoneOffset() * 60000;
@@ -1081,39 +1067,36 @@
           : "Selecione uma turma para Ver Faltas";
       }
 
-      if (state.unidade && state.turno) {
-        const turmasFiltradas = dbTurmas.filter(t => t.unidade === state.unidade && t.turno === state.turno);
-        const gridTurma = document.getElementById('grid-turma');
-        gridTurma.innerHTML = '';
-        
-        if(turmasFiltradas.length > 0) {
-          turmasFiltradas.forEach(t => {
-            const card = document.createElement('div');
-            card.className = 'card-turma';
-            let tagSerie = t.nome.split('-')[0].trim();
-            card.innerHTML = `
-              <div class="tag-turma">${tagSerie}</div>
-              <div class="titulo-turma">${t.nome}</div>
-              <div class="info-turma">${t.unidade}</div>
-              <div class="info-turma" style="font-size: 11px; margin-top:2px;">${t.turno}</div>
-              <div id="status-card-${t.id}" class="status-container-card"></div>
-            `;
-            card.onclick = function() {
-              if(alteracoesNaoSalvas && state.turmaId !== t.id) {
-                 mostrarConfirm("Descartar os dados atuais e abrir esta turma?", () => {
-                    alteracoesNaoSalvas = false; executarAcaoCard(t, card, gridTurma);
-                 });
-              } else { executarAcaoCard(t, card, gridTurma); }
-            };
-            gridTurma.appendChild(card);
-          });
-          document.getElementById('bloco-turma').style.display = 'block';
-          if (state.modo === 'diario') carregarStatusDosCards();
-        } else {
-          gridTurma.innerHTML = '<span style="color:var(--danger-color); font-size:14px; width:100%; font-weight:500; text-transform:uppercase;">Nenhuma turma encontrada.</span>';
-          document.getElementById('bloco-turma').style.display = 'block';
-        }
-      } else { document.getElementById('bloco-turma').style.display = 'none'; }
+      const turmasFiltradas = dbTurmas;
+      const gridTurma = document.getElementById('grid-turma');
+      gridTurma.innerHTML = '';
+      
+      if (turmasFiltradas && turmasFiltradas.length > 0) {
+        turmasFiltradas.forEach(t => {
+          const card = document.createElement('div');
+          card.className = 'card-turma';
+          let tagSerie = t.nome.split('-')[0].trim();
+          card.innerHTML = `
+            <div class="tag-turma">${tagSerie}</div>
+            <div class="titulo-turma">${t.nome}</div>
+            <div class="info-turma">${t.unidade || ''} ${t.unidade && t.turno ? '•' : ''} ${t.turno || ''}</div>
+            <div id="status-card-${t.id}" class="status-container-card"></div>
+          `;
+          card.onclick = function() {
+            if(alteracoesNaoSalvas && state.turmaId !== t.id) {
+               mostrarConfirm("Descartar os dados atuais e abrir esta turma?", () => {
+                  alteracoesNaoSalvas = false; executarAcaoCard(t, card, gridTurma);
+               });
+            } else { executarAcaoCard(t, card, gridTurma); }
+          };
+          gridTurma.appendChild(card);
+        });
+        document.getElementById('bloco-turma').style.display = 'block';
+        if (state.modo === 'diario') carregarStatusDosCards();
+      } else {
+        gridTurma.innerHTML = '<span style="color:var(--secondary-text); font-size:14px; width:100%; font-weight:500; text-transform:uppercase;">Buscando turmas...</span>';
+        document.getElementById('bloco-turma').style.display = 'block';
+      }
     }
 
     function executarAcaoCard(t, card, gridTurma) {
@@ -1155,7 +1138,7 @@
             else divStatus.innerHTML = ``;
           }
         });
-      }).getPainelMonitoramento(state.unidade, state.turno, dataFormatadaLocal, mesExtensoLocal);
+      }).getPainelMonitoramento(null, null, dataFormatadaLocal, mesExtensoLocal);
     }
 
     function calcularDatas() {
