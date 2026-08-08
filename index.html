@@ -533,12 +533,83 @@
     .modal-actions button { margin-top: 0; flex: 1; padding: 14px; width: 100%;}
     
     /* ==========================================================================
-       RESPONSIVIDADE
+       RESPONSIVIDADE (MOBILE E TABLETS)
        ========================================================================== */
-    @media (max-width: 500px) {
-      .profile-tabs { flex-direction: column; }
-      #tela-login { padding: 32px 20px; margin: 20px auto;}
-      .modo-nav { flex-direction: column; }
+    @media (max-width: 768px) {
+      body { padding: 12px 8px; }
+      .card { margin: 0; }
+      .tela-branca { padding: 20px 16px; border-radius: var(--radius-md); margin-bottom: 16px; }
+      
+      #tela-login { padding: 32px 20px; margin: 20px auto; width: 100%; box-sizing: border-box; }
+      
+      .profile-tabs { flex-direction: column; gap: 8px; padding: 8px; }
+      .modo-nav { flex-direction: column; gap: 8px; padding: 8px; }
+      .modo-btn { padding: 12px; }
+      
+      .header-painel { flex-direction: column; text-align: center; gap: 16px; padding: 16px; }
+      .header-painel h2 { font-size: 20px; display: flex; flex-direction: column; align-items: center; gap: 8px;}
+      .tag-perfil { margin-left: 0; }
+      
+      .selection-group { margin-bottom: 20px; }
+      .btn-grid { gap: 8px; }
+      .btn-choice { flex: 1 1 100%; padding: 16px 12px; }
+      
+      .grid-cards { grid-template-columns: 1fr; gap: 12px; }
+      
+      .header-data { flex-direction: column; gap: 12px; text-align: center; padding-bottom: 16px; margin-bottom: 16px; }
+      .icon-circle { margin-right: 0; }
+      .header-data .btn-principal { width: 100%; justify-content: center; margin-top: 12px !important; margin-left: 0; }
+      
+      .chamada-header { flex-direction: column; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+      
+      .header-relatorio-actions { flex-direction: column; align-items: stretch; gap: 12px; }
+      .botoes-acao-relatorio { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .btn-ordenar { width: 100%; justify-content: center; padding: 12px; margin: 0; }
+      
+      .col-header { display: none; }
+      
+      .row-item { padding: 12px; }
+      
+      /* Reestruturação da Linha de Chamada (Grid CSS) */
+      .student-row-header {
+        display: grid !important;
+        grid-template-columns: 1fr auto auto;
+        grid-template-areas: 
+          "simade simade simade"
+          "nome faltas botao";
+        gap: 8px 12px;
+        align-items: center;
+      }
+      .student-row-header .simade { grid-area: simade; width: 100%; margin: 0; font-size: 11px; }
+      .student-row-header .student-name { grid-area: nome; width: 100%; font-size: 14px; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; line-height: 1.3; }
+      .student-row-header .student-name button { margin-left: 0 !important; }
+      
+      .student-row-header .total-faltas { grid-area: faltas; width: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+      .student-row-header .total-faltas::before { content: 'FALTAS'; font-size: 9px; font-weight: 700; color: var(--secondary-text); margin-bottom: 2px; }
+      
+      .student-row-header .btn-attendance { grid-area: botao; margin-left: 0; }
+      
+      /* Reestruturação da Linha do Relatório (Grid CSS) */
+      #tela-relatorio .student-row-header {
+        grid-template-columns: 1fr auto auto auto;
+        grid-template-areas: 
+          "simade simade simade simade"
+          "nome freq consec total";
+        gap: 12px 10px;
+      }
+      #tela-relatorio .student-row-header > div:nth-child(3) { grid-area: freq; width: auto !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+      #tela-relatorio .student-row-header > div:nth-child(3)::before { content: 'FREQ.'; font-size: 9px; font-weight: 700; color: var(--secondary-text); margin-bottom: 2px; }
+      
+      #tela-relatorio .student-row-header > div:nth-child(4) { grid-area: consec; width: auto !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+      #tela-relatorio .student-row-header > div:nth-child(4)::before { content: 'CONSEC.'; font-size: 9px; font-weight: 700; color: var(--secondary-text); margin-bottom: 2px; }
+      
+      #tela-relatorio .student-row-header > div:nth-child(5) { grid-area: total; width: auto !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+      #tela-relatorio .student-row-header > div:nth-child(5)::before { content: 'TOTAL'; font-size: 9px; font-weight: 700; color: var(--secondary-text); margin-bottom: 2px; }
+      
+      /* Modais */
+      .modal-box { padding: 24px 16px; width: 95%; max-width: none; }
+      .modal-actions { flex-direction: column; gap: 8px; }
+      .modal-actions button { width: 100%; margin: 0; }
     }
   </style>
 </head>
