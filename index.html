@@ -1288,6 +1288,7 @@
       mostrarResultado('loading-inline');
       google.script.run.withSuccessHandler(payload => {
            window.diasChamada = payload.datas || [];
+           window.jaPossuiRegistro = !!payload.jaPossuiRegistro;
            const dataCurtaLocal = payload.dataCurta || dataFormatada.substring(0, 5).trim();
            const colIdx = window.diasChamada.indexOf(dataCurtaLocal);
 
@@ -1422,11 +1423,25 @@
     }
 
     function enviarChamada() {
+      if (window.jaPossuiRegistro) {
+        mostrarConfirm(
+          "Atenção: Já existe um registro de chamada para esta data. Deseja realmente sobrescrever os dados da chamada?",
+          () => {
+            executarEnvioChamada();
+          }
+        );
+      } else {
+        executarEnvioChamada();
+      }
+    }
+
+    function executarEnvioChamada() {
       document.getElementById('btn-salvar').disabled = true;
       mostrarResultado('loading-inline');
       google.script.run
         .withSuccessHandler(res => {
           document.getElementById('btn-salvar').disabled = false;
+          window.jaPossuiRegistro = true;
           mostrarModal("SUCESSO!", res, () => { resetarUI(); carregarStatusDosCards(); }); 
         })
         .withFailureHandler(err => {
