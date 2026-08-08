@@ -955,8 +955,10 @@
       state.unidade = ''; state.turno = ''; state.turmaId = '';
       document.querySelectorAll('.btn-choice').forEach(b => b.classList.remove('selected'));
       
-      document.getElementById('bloco-unidade').style.display = 'none';
-      document.getElementById('bloco-turma').style.display = 'none';
+      const elBlocoUnidade = document.getElementById('bloco-unidade');
+      if (elBlocoUnidade) elBlocoUnidade.style.display = 'none';
+      const elBlocoTurma = document.getElementById('bloco-turma');
+      if (elBlocoTurma) elBlocoTurma.style.display = 'none';
       mostrarResultado(''); 
       aplicarModoNavegacao('diario');
     }
@@ -1038,14 +1040,19 @@
 
       if (tipo === 'turno') {
         const blocoUnidade = document.getElementById('bloco-unidade');
-        if (valor === 'Manhã' || valor === 'Tarde') {
-          state.unidade = 'Sede';
-          blocoUnidade.style.display = 'none';
-        } else if (valor === 'Noite') {
-          state.unidade = '';
-          blocoUnidade.style.display = 'block';
-          const botoesUnidade = document.getElementById('grid-unidade').getElementsByClassName('btn-choice');
-          for(let b of botoesUnidade) b.classList.remove('selected');
+        if (blocoUnidade) {
+          if (valor === 'Manhã' || valor === 'Tarde') {
+            state.unidade = 'Sede';
+            blocoUnidade.style.display = 'none';
+          } else if (valor === 'Noite') {
+            state.unidade = '';
+            blocoUnidade.style.display = 'block';
+            const gridUnidade = document.getElementById('grid-unidade');
+            if (gridUnidade) {
+              const botoesUnidade = gridUnidade.getElementsByClassName('btn-choice');
+              for(let b of botoesUnidade) b.classList.remove('selected');
+            }
+          }
         }
       }
       atualizarInterface();
