@@ -1103,7 +1103,10 @@
     let alteracoesNaoSalvas = false;
 
     window.onload = () => {
-      google.script.run.withSuccessHandler(res => { dbTurmas = res; }).getTurmasDisponiveis();
+      google.script.run.withSuccessHandler(res => { 
+        dbTurmas = res; 
+        atualizarInterface(); 
+      }).getTurmasDisponiveis();
       
       const hoje = new Date();
       const tzOffset = hoje.getTimezoneOffset() * 60000;
