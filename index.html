@@ -1450,11 +1450,15 @@
       let meses = ["JANEIRO", "FEVEREIRO", "MARÇO", "ABRIL", "MAIO", "JUNHO", "JULHO", "AGOSTO", "SETEMBRO", "OUTUBRO", "NOVEMBRO", "DEZEMBRO"];
       let mesExtensoLocal = meses[dataUsada.getMonth()];
 
-      // 1. Exibe o indicador de verificação em todos os cards
+      // 1. Exibe o status do cache ou o indicador de verificação
       carregarCacheDoStorage();
       todosBadges.forEach(divStatus => {
-        if (state.perfil === 'Professor') {
-          divStatus.innerHTML = `<span class="badge-loading-card">...</span>`;
+        const turmaId = divStatus.id.replace('status-card-', '');
+        const statusCached = obterStatusCache(dataFormatadaLocal, turmaId);
+        if (statusCached !== null) {
+          renderizarBadgeStatusCard(divStatus, statusCached);
+        } else if (state.perfil === 'Professor') {
+          divStatus.innerHTML = '';
         } else {
           divStatus.innerHTML = `<span class="badge-loading-card"><span class="mini-spinner"></span> VERIFICANDO...</span>`;
         }
@@ -1462,7 +1466,7 @@
 
       const startTime = Date.now();
 
-      // 2. Varredura rápida no servidor e atualização após o tempo de verificação
+      // 2. Varredura no servidor (silenciosa para o Professor, com feedback visual para Secretaria/Supervisão)
       google.script.run
         .withSuccessHandler(turmasStatus => {
           const elapsedTime = Date.now() - startTime;
@@ -1482,7 +1486,7 @@
         })
         .withFailureHandler(err => {
           todosBadges.forEach(b => {
-            if (b.innerHTML.includes('VERIFICANDO') || b.innerHTML.includes('...')) b.innerHTML = '';
+            if (b.innerHTML.includes('VERIFICANDO')) b.innerHTML = '';
           });
         })
         .getPainelMonitoramento(null, null, dataFormatadaLocal, mesExtensoLocal, cacheStatusTurmas);
@@ -1794,6 +1798,10 @@
           document.getElementById('btn-salvar').disabled = false;
           window.jaPossuiRegistro = true;
           salvarStatusCache(dataFormatada, state.turmaId, 'Realizada');
+          const divStatus = document.getElementById(`status-card-${state.turmaId}`);
+          if (divStatus) {
+            renderizarBadgeStatusCard(divStatus, 'Realizada');
+          }
           mostrarModal("SUCESSO!", res, () => { resetarUI(); carregarStatusDosCards(); }); 
         })
         .withFailureHandler(err => {
