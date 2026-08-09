@@ -386,26 +386,24 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      font-weight: 700;
-      color: #dc2626;
-      border: 2px solid #ef4444;
-      background: #fef2f2;
-      padding: 8px 16px;
+      font-weight: 600;
+      color: #64748b;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      padding: 6px 14px;
       border-radius: var(--radius-sm);
       cursor: pointer;
-      font-size: 13px;
+      font-size: 12px;
       text-transform: uppercase;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.5px;
       white-space: nowrap;
       transition: all 0.2s ease;
-      box-shadow: var(--shadow-sm);
       flex-shrink: 0;
     }
     .btn-voltar-top:hover {
-      background: #fee2e2;
-      border-color: #dc2626;
-      transform: translateY(-1px);
-      box-shadow: var(--shadow-md);
+      color: #0f172a;
+      background: #f1f5f9;
+      border-color: #94a3b8;
     }
     
     .chamada-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; font-weight: 600; }
@@ -677,9 +675,14 @@
       
       <header class="header-painel">
         <h2>Painel <span id="perfil-display" class="tag-perfil">PROFESSOR</span></h2>
-        <button class="btn-secondary" style="display: flex; align-items: center; gap: 6px; font-weight: 600;" onclick="fazerLogout()">
-          <svg style="width: 16px; height: 16px; fill: currentColor;"><use href="#icon-logout"></use></svg> SAIR
-        </button>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <button id="btn-voltar-painel-header" class="btn-secondary" style="display: none; align-items: center; gap: 6px; font-weight: 600;" onclick="voltarParaTurmas()" title="Voltar para a lista de turmas">
+            <svg style="width: 16px; height: 16px; fill: currentColor;"><use href="#icon-arrow-left"></use></svg> VOLTAR
+          </button>
+          <button class="btn-secondary" style="display: flex; align-items: center; gap: 6px; font-weight: 600;" onclick="fazerLogout()">
+            <svg style="width: 16px; height: 16px; fill: currentColor;"><use href="#icon-logout"></use></svg> SAIR
+          </button>
+        </div>
       </header>
 
       <!-- SELEÇÃO DE TURMAS E FILTROS -->
@@ -732,15 +735,9 @@
 
         <!-- TELA 2: LISTA DE CHAMADA -->
         <article id="tela-chamada" class="resultado-section tela-branca" style="display:none;">
-          <header class="header-data" style="justify-content: space-between; align-items: center;">
-            <div style="display: flex; align-items: center; gap: 12px; flex: 1;">
-              <div class="icon-circle"><svg><use href="#icon-calendar"></use></svg></div>
-              <div class="header-text" id="data-chamada-display"></div>
-            </div>
-            <button class="btn-voltar-top" onclick="voltarParaTurmas()" title="Voltar para a lista de turmas">
-              <svg style="width:16px; height:16px; fill:currentColor;"><use href="#icon-arrow-left"></use></svg>
-              VOLTAR
-            </button>
+          <header class="header-data">
+            <div class="icon-circle"><svg><use href="#icon-calendar"></use></svg></div>
+            <div class="header-text" id="data-chamada-display"></div>
           </header>
 
           <button id="btn-add-estudante-chamada" class="btn-principal btn-secondary" style="margin-bottom: 24px; width: 100%; border: 2px dashed var(--brand-color); color: var(--brand-color);" onclick="abrirModalAdicionar()">
@@ -766,15 +763,9 @@
 
         <!-- TELA 3: RELATÓRIO DA TURMA (RESUMO DIÁRIO) -->
         <article id="tela-relatorio" class="resultado-section tela-branca" style="display:none;">
-          <header class="header-data" style="justify-content: space-between; align-items: center;">
-            <div style="display: flex; align-items: center; gap: 12px; flex: 1;">
-              <div class="icon-circle"><svg><use href="#icon-sort"></use></svg></div>
-              <div class="header-text" id="relatorio-header-display"></div>
-            </div>
-            <button class="btn-voltar-top" onclick="voltarParaTurmas()" title="Voltar para a lista de turmas">
-              <svg style="width:16px; height:16px; fill:currentColor;"><use href="#icon-arrow-left"></use></svg>
-              VOLTAR
-            </button>
+          <header class="header-data">
+            <div class="icon-circle"><svg><use href="#icon-sort"></use></svg></div>
+            <div class="header-text" id="relatorio-header-display"></div>
           </header>
           
           <button id="btn-retroativa" class="btn-principal" style="margin-bottom: 12px; background-color: var(--success-color); box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28);" onclick="prepararDiario()">
@@ -818,15 +809,9 @@
               <div class="icon-circle"><svg><use href="#icon-sort"></use></svg></div>
               <div class="header-text" id="matriz-header-display"></div>
             </div>
-            <div style="display: flex; gap: 10px; align-items: center;">
-              <button class="btn-principal" style="width: auto; margin:0; padding: 10px 16px; background-color: var(--brand-color); display: flex; align-items: center; gap: 6px;" onclick="exportarRelatorioPDF()">
-                <svg style="width:18px; height:18px; fill:currentColor;"><use href="#icon-pdf"></use></svg> EXPORTAR PDF
-              </button>
-              <button class="btn-voltar-top" onclick="voltarParaTurmas()" title="Voltar para a lista de turmas">
-                <svg style="width:16px; height:16px; fill:currentColor;"><use href="#icon-arrow-left"></use></svg>
-                VOLTAR
-              </button>
-            </div>
+            <button class="btn-principal" style="width: auto; margin:0; padding: 10px 16px; background-color: var(--brand-color); display: flex; align-items: center; gap: 6px;" onclick="exportarRelatorioPDF()">
+              <svg style="width:18px; height:18px; fill:currentColor;"><use href="#icon-pdf"></use></svg> EXPORTAR PDF
+            </button>
           </header>
 
           <div class="matriz-container" id="matriz-tabela-wrapper"></div>
@@ -1102,6 +1087,8 @@
       state.turmaId = '';
       alteracoesNaoSalvas = false;
       viewAtual = 'login';
+      const btnV = document.getElementById('btn-voltar-painel-header');
+      if (btnV) btnV.style.display = 'none';
       document.getElementById('tela-painel').style.display = 'none';
       document.getElementById('area-resultados').style.display = 'none';
       document.querySelectorAll('.resultado-section').forEach(el => el.style.display = 'none');
@@ -1134,6 +1121,8 @@
       state.turmaNome = '';
       alteracoesNaoSalvas = false;
       viewAtual = 'painel';
+      const btnV = document.getElementById('btn-voltar-painel-header');
+      if (btnV) btnV.style.display = 'none';
       
       document.getElementById('area-resultados').style.display = 'none';
       document.querySelectorAll('.resultado-section').forEach(el => el.style.display = 'none');
@@ -1152,6 +1141,8 @@
 
     function exibirDetalheTurma() {
       viewAtual = 'detalhe';
+      const btnV = document.getElementById('btn-voltar-painel-header');
+      if (btnV) btnV.style.display = 'flex';
       document.getElementById('conteudo-selecao-turmas').style.display = 'none';
       document.getElementById('area-resultados').style.display = 'block';
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1349,8 +1340,10 @@
     function mostrarResultado(idBloco) {
       document.querySelectorAll('.resultado-section').forEach(el => el.style.display = 'none');
       document.getElementById('loading-inline').style.display = 'none';
+      const btnV = document.getElementById('btn-voltar-painel-header');
       
       if (idBloco) {
+        if (btnV) btnV.style.display = 'flex';
         document.getElementById('conteudo-selecao-turmas').style.display = 'none';
         document.getElementById('area-resultados').style.display = 'block';
         if (idBloco === 'loading-inline') {
@@ -1361,6 +1354,7 @@
         }
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
+        if (btnV) btnV.style.display = 'none';
         document.getElementById('area-resultados').style.display = 'none';
         document.getElementById('conteudo-selecao-turmas').style.display = 'block';
       }
