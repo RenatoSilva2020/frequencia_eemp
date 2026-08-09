@@ -376,10 +376,37 @@
     @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
     .loading-text { color: var(--secondary-text); font-weight: 600; font-size: 14px; text-transform: uppercase; letter-spacing: 1px;}
 
-    .header-data { display: flex; align-items: center; margin-bottom: 24px; border-bottom: 2px solid var(--border-color); padding-bottom: 20px; }
+    .header-data { display: flex; align-items: center; margin-bottom: 24px; border-bottom: 2px solid var(--border-color); padding-bottom: 20px; gap: 12px; }
     .icon-circle { background-color: var(--brand-light); color: var(--brand-color); width: 52px; height: 52px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; margin-right: 16px; flex-shrink: 0; }
     .icon-circle svg { width: 26px; height: 26px; fill: currentColor; }
     .header-text { font-weight: 600; font-size: 16px; flex-grow: 1; text-transform: uppercase; color: var(--primary-text); }
+
+    .btn-voltar-top {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-weight: 700;
+      color: #dc2626;
+      border: 2px solid #ef4444;
+      background: #fef2f2;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+    .btn-voltar-top:hover {
+      background: #fee2e2;
+      border-color: #dc2626;
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
     
     .chamada-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; font-weight: 600; }
     .switch { position: relative; display: inline-block; width: 44px; height: 24px; margin-left: 10px; vertical-align: middle;}
@@ -570,6 +597,7 @@
   <svg style="display: none;">
     <symbol id="icon-check" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></symbol>
     <symbol id="icon-cross" viewBox="0 0 24 24"><path d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z"/></symbol>
+    <symbol id="icon-arrow-left" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></symbol>
     <symbol id="icon-user" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></symbol>
     <symbol id="icon-calendar" viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/></symbol>
     <symbol id="icon-sort" viewBox="0 0 24 24"><path d="M3 18h6v-2H3v2zM3 6v2h18V6H3zm0 7h12v-2H3v2z"/></symbol>
@@ -654,45 +682,48 @@
         </button>
       </header>
 
-      <!-- SELETOR DE MODO -->
-      <nav class="modo-nav">
-        <button class="modo-btn selected" id="modo-diario-btn" onclick="alternarModoNavegacao('diario')">📝 Chamada / Diário</button>
-        <button class="modo-btn" id="modo-relatorio-btn" onclick="alternarModoNavegacao('relatorio_geral')">📊 Relatório Geral (Mês)</button>
-      </nav>
+      <!-- SELEÇÃO DE TURMAS E FILTROS -->
+      <div id="conteudo-selecao-turmas">
+        <!-- SELETOR DE MODO -->
+        <nav class="modo-nav">
+          <button class="modo-btn selected" id="modo-diario-btn" onclick="alternarModoNavegacao('diario')">📝 Chamada / Diário</button>
+          <button class="modo-btn" id="modo-relatorio-btn" onclick="alternarModoNavegacao('relatorio_geral')">📊 Relatório Geral (Mês)</button>
+        </nav>
 
-      <!-- FILTROS -->
-      <div class="selection-group" id="bloco-data" style="display:none;">
-        <span class="selection-label">Data de Referência</span>
-        <input type="date" id="input-data" onchange="atualizarInterface()">
-      </div>
+        <!-- FILTROS -->
+        <div class="selection-group" id="bloco-data" style="display:none;">
+          <span class="selection-label">Data de Referência</span>
+          <input type="date" id="input-data" onchange="atualizarInterface()">
+        </div>
 
-      <div class="selection-group" id="bloco-mes-geral" style="display:none;">
-        <span class="selection-label">Mês de Referência</span>
-        <select id="select-mes-geral" onchange="atualizarInterface()">
-          <option value="JANEIRO">JANEIRO</option>
-          <option value="FEVEREIRO">FEVEREIRO</option>
-          <option value="MARÇO">MARÇO</option>
-          <option value="ABRIL">ABRIL</option>
-          <option value="MAIO">MAIO</option>
-          <option value="JUNHO">JUNHO</option>
-          <option value="JULHO">JULHO</option>
-          <option value="AGOSTO">AGOSTO</option>
-          <option value="SETEMBRO">SETEMBRO</option>
-          <option value="OUTUBRO">OUTUBRO</option>
-          <option value="NOVEMBRO">NOVEMBRO</option>
-          <option value="DEZEMBRO">DEZEMBRO</option>
-        </select>
-      </div>
+        <div class="selection-group" id="bloco-mes-geral" style="display:none;">
+          <span class="selection-label">Mês de Referência</span>
+          <select id="select-mes-geral" onchange="atualizarInterface()">
+            <option value="JANEIRO">JANEIRO</option>
+            <option value="FEVEREIRO">FEVEREIRO</option>
+            <option value="MARÇO">MARÇO</option>
+            <option value="ABRIL">ABRIL</option>
+            <option value="MAIO">MAIO</option>
+            <option value="JUNHO">JUNHO</option>
+            <option value="JULHO">JULHO</option>
+            <option value="AGOSTO">AGOSTO</option>
+            <option value="SETEMBRO">SETEMBRO</option>
+            <option value="OUTUBRO">OUTUBRO</option>
+            <option value="NOVEMBRO">NOVEMBRO</option>
+            <option value="DEZEMBRO">DEZEMBRO</option>
+          </select>
+        </div>
 
-      <div class="selection-group" id="bloco-turma" style="display:none;">
-        <span class="selection-label" id="label-turmas-acao">Selecione uma turma para abrir</span>
-        <div class="grid-cards" id="grid-turma"></div>
+        <div class="selection-group" id="bloco-turma" style="display:none;">
+          <span class="selection-label" id="label-turmas-acao">Selecione uma turma para abrir</span>
+          <div class="grid-cards" id="grid-turma"></div>
+        </div>
       </div>
       
       <!-- ==========================================================================
            ÁREA DE RESULTADOS DINÂMICOS
            ========================================================================== -->
-      <section id="area-resultados" style="margin-top: 24px;">
+      <section id="area-resultados" style="margin-top: 24px; display: none;">
         
         <div id="loading-inline">
           <div class="spinner"></div>
@@ -701,9 +732,15 @@
 
         <!-- TELA 2: LISTA DE CHAMADA -->
         <article id="tela-chamada" class="resultado-section tela-branca" style="display:none;">
-          <header class="header-data">
-            <div class="icon-circle"><svg><use href="#icon-calendar"></use></svg></div>
-            <div class="header-text" id="data-chamada-display"></div>
+          <header class="header-data" style="justify-content: space-between; align-items: center;">
+            <div style="display: flex; align-items: center; gap: 12px; flex: 1;">
+              <div class="icon-circle"><svg><use href="#icon-calendar"></use></svg></div>
+              <div class="header-text" id="data-chamada-display"></div>
+            </div>
+            <button class="btn-voltar-top" onclick="voltarParaTurmas()" title="Voltar para a lista de turmas">
+              <svg style="width:16px; height:16px; fill:currentColor;"><use href="#icon-arrow-left"></use></svg>
+              VOLTAR
+            </button>
           </header>
 
           <button id="btn-add-estudante-chamada" class="btn-principal btn-secondary" style="margin-bottom: 24px; width: 100%; border: 2px dashed var(--brand-color); color: var(--brand-color);" onclick="abrirModalAdicionar()">
@@ -722,16 +759,22 @@
           <ul class="list-wrapper" id="lista-alunos-chamada"></ul>
 
           <div style="display: flex; gap: 16px; margin-top: 24px;">
-            <button class="btn-principal btn-secondary" style="width: 100%; margin-top:12px; font-size:14px;" onclick="voltarInicio()">CANCELAR / VOLTAR</button>
+            <button class="btn-principal btn-secondary" style="width: 100%; margin-top:12px; font-size:14px;" onclick="voltarParaTurmas()">CANCELAR / VOLTAR</button>
             <button class="btn-principal" id="btn-salvar" onclick="enviarChamada()">SALVAR CHAMADA</button>
           </div>
         </article>
 
         <!-- TELA 3: RELATÓRIO DA TURMA (RESUMO DIÁRIO) -->
         <article id="tela-relatorio" class="resultado-section tela-branca" style="display:none;">
-          <header class="header-data">
-            <div class="icon-circle"><svg><use href="#icon-sort"></use></svg></div>
-            <div class="header-text" id="relatorio-header-display"></div>
+          <header class="header-data" style="justify-content: space-between; align-items: center;">
+            <div style="display: flex; align-items: center; gap: 12px; flex: 1;">
+              <div class="icon-circle"><svg><use href="#icon-sort"></use></svg></div>
+              <div class="header-text" id="relatorio-header-display"></div>
+            </div>
+            <button class="btn-voltar-top" onclick="voltarParaTurmas()" title="Voltar para a lista de turmas">
+              <svg style="width:16px; height:16px; fill:currentColor;"><use href="#icon-arrow-left"></use></svg>
+              VOLTAR
+            </button>
           </header>
           
           <button id="btn-retroativa" class="btn-principal" style="margin-bottom: 12px; background-color: var(--success-color); box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28);" onclick="prepararDiario()">
@@ -765,22 +808,30 @@
           
           <ul class="list-wrapper" id="lista-relatorio-alunos"></ul>
 
-          <button class="btn-principal btn-secondary" style="margin-top: 24px; width: 100%; font-size: 14px;" onclick="voltarInicio()">VOLTAR PARA AS TURMAS</button>
+          <button class="btn-principal btn-secondary" style="margin-top: 24px; width: 100%; font-size: 14px;" onclick="voltarParaTurmas()">VOLTAR PARA AS TURMAS</button>
         </article>
 
         <!-- TELA 4: RELATÓRIO GERAL DE FREQUÊNCIA (MATRIZ DO MÊS) -->
         <article id="tela-relatorio-geral" class="resultado-section tela-branca" style="display:none;">
-          <header class="header-data">
-            <div class="icon-circle"><svg><use href="#icon-sort"></use></svg></div>
-            <div class="header-text" id="matriz-header-display"></div>
-            <button class="btn-principal" style="width: auto; margin:0; padding: 10px 16px; background-color: var(--brand-color); display: flex; align-items: center; gap: 6px;" onclick="exportarRelatorioPDF()">
-              <svg style="width:18px; height:18px; fill:currentColor;"><use href="#icon-pdf"></use></svg> EXPORTAR PDF
-            </button>
+          <header class="header-data" style="justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+            <div style="display: flex; align-items: center; gap: 12px; flex: 1; min-width: 250px;">
+              <div class="icon-circle"><svg><use href="#icon-sort"></use></svg></div>
+              <div class="header-text" id="matriz-header-display"></div>
+            </div>
+            <div style="display: flex; gap: 10px; align-items: center;">
+              <button class="btn-principal" style="width: auto; margin:0; padding: 10px 16px; background-color: var(--brand-color); display: flex; align-items: center; gap: 6px;" onclick="exportarRelatorioPDF()">
+                <svg style="width:18px; height:18px; fill:currentColor;"><use href="#icon-pdf"></use></svg> EXPORTAR PDF
+              </button>
+              <button class="btn-voltar-top" onclick="voltarParaTurmas()" title="Voltar para a lista de turmas">
+                <svg style="width:16px; height:16px; fill:currentColor;"><use href="#icon-arrow-left"></use></svg>
+                VOLTAR
+              </button>
+            </div>
           </header>
 
           <div class="matriz-container" id="matriz-tabela-wrapper"></div>
 
-          <button class="btn-principal btn-secondary" style="margin-top: 24px; width: 100%; font-size: 14px;" onclick="voltarInicio()">VOLTAR PARA AS TURMAS</button>
+          <button class="btn-principal btn-secondary" style="margin-top: 24px; width: 100%; font-size: 14px;" onclick="voltarParaTurmas()">VOLTAR PARA AS TURMAS</button>
         </article>
 
       </section>
@@ -845,8 +896,12 @@
     let mesExtenso = "";
     let dataFormatada = "";
     let alteracoesNaoSalvas = false;
+    let viewAtual = 'login'; // 'login', 'painel', 'detalhe'
 
     window.onload = () => {
+      try { history.replaceState({ view: 'login' }, '', '#login'); } catch(e){}
+      viewAtual = 'login';
+
       google.script.run.withSuccessHandler(res => { 
         dbTurmas = res || []; 
         atualizarInterface();
@@ -868,6 +923,60 @@
 
     window.addEventListener('beforeunload', function (e) {
       if (alteracoesNaoSalvas) { e.preventDefault(); e.returnValue = ''; }
+    });
+
+    window.addEventListener('popstate', function (event) {
+      const targetView = (event.state && event.state.view) ? event.state.view : 'login';
+
+      if (viewAtual === 'detalhe' && targetView !== 'detalhe') {
+        if (alteracoesNaoSalvas) {
+          try { history.pushState({ view: 'detalhe' }, '', '#detalhe'); } catch(e){}
+          mostrarConfirm("Você tem uma chamada em andamento. Deseja descartar os dados e voltar às turmas?", () => {
+            alteracoesNaoSalvas = false;
+            if (targetView === 'login') {
+              sairDeFatoSemConfirmacao();
+            } else {
+              exibirPainelTurmasSemConfirmacao();
+            }
+          });
+          return;
+        } else {
+          if (targetView === 'login') {
+            sairDeFatoSemConfirmacao();
+          } else {
+            exibirPainelTurmasSemConfirmacao();
+          }
+          return;
+        }
+      }
+
+      if (viewAtual === 'painel' && targetView === 'login') {
+        try { history.pushState({ view: 'painel' }, '', '#painel'); } catch(e){}
+        if (alteracoesNaoSalvas) {
+          mostrarConfirm("Você tem uma chamada em andamento. Deseja sair do sistema e perder as alterações?", () => {
+            alteracoesNaoSalvas = false;
+            sairDeFatoSemConfirmacao();
+          });
+        } else {
+          mostrarConfirm("Deseja realmente sair do sistema e voltar para a seleção de perfil?", () => {
+            sairDeFatoSemConfirmacao();
+          });
+        }
+        return;
+      }
+
+      viewAtual = targetView;
+      if (targetView === 'login') {
+        sairDeFatoSemConfirmacao();
+      } else if (targetView === 'painel') {
+        exibirPainelTurmasSemConfirmacao();
+      } else if (targetView === 'detalhe') {
+        if (state.turmaId) {
+          exibirDetalheTurma();
+        } else {
+          exibirPainelTurmasSemConfirmacao();
+        }
+      }
     });
 
     // --------------------------------------------------------------------------
@@ -959,24 +1068,93 @@
       if (elBlocoUnidade) elBlocoUnidade.style.display = 'none';
       const elBlocoTurma = document.getElementById('bloco-turma');
       if (elBlocoTurma) elBlocoTurma.style.display = 'none';
+
+      try { history.pushState({ view: 'painel' }, '', '#painel'); } catch(e){}
+      viewAtual = 'painel';
+
       mostrarResultado(''); 
       aplicarModoNavegacao('diario');
     }
 
     function fazerLogout() {
       if (alteracoesNaoSalvas) {
-        mostrarConfirm("Você tem uma chamada em andamento. Deseja sair e perder as alterações?", () => {
-          alteracoesNaoSalvas = false; sairDeFato();
+        mostrarConfirm("Você tem uma chamada em andamento. Deseja sair do sistema e perder as alterações?", () => {
+          alteracoesNaoSalvas = false;
+          confirmarLogout();
         });
-      } else { sairDeFato(); }
+      } else {
+        mostrarConfirm("Deseja realmente sair do sistema e voltar para a seleção de perfil?", () => {
+          confirmarLogout();
+        });
+      }
     }
 
-    function sairDeFato() {
+    function confirmarLogout() {
+      if (history.state && history.state.view === 'painel') {
+        history.back();
+      } else {
+        sairDeFatoSemConfirmacao();
+      }
+    }
+
+    function sairDeFatoSemConfirmacao() {
       state.perfil = '';
+      state.turmaId = '';
+      alteracoesNaoSalvas = false;
+      viewAtual = 'login';
       document.getElementById('tela-painel').style.display = 'none';
-      mostrarResultado(''); 
+      document.getElementById('area-resultados').style.display = 'none';
+      document.querySelectorAll('.resultado-section').forEach(el => el.style.display = 'none');
       selecionarPerfil('Professor');
       document.getElementById('tela-login').style.display = 'block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function voltarParaTurmas() {
+      if (alteracoesNaoSalvas) {
+        mostrarConfirm("Você tem uma chamada em andamento. Deseja descartar os dados e voltar às turmas?", () => {
+          alteracoesNaoSalvas = false;
+          if (history.state && history.state.view === 'detalhe') {
+            history.back();
+          } else {
+            exibirPainelTurmasSemConfirmacao();
+          }
+        });
+      } else {
+        if (history.state && history.state.view === 'detalhe') {
+          history.back();
+        } else {
+          exibirPainelTurmasSemConfirmacao();
+        }
+      }
+    }
+
+    function exibirPainelTurmasSemConfirmacao() {
+      state.turmaId = '';
+      state.turmaNome = '';
+      alteracoesNaoSalvas = false;
+      viewAtual = 'painel';
+      
+      document.getElementById('area-resultados').style.display = 'none';
+      document.querySelectorAll('.resultado-section').forEach(el => el.style.display = 'none');
+      
+      document.getElementById('conteudo-selecao-turmas').style.display = 'block';
+      document.getElementById('tela-painel').style.display = 'block';
+      document.getElementById('tela-login').style.display = 'none';
+      
+      let gridTurma = document.getElementById('grid-turma');
+      if (gridTurma) {
+        let todosC = gridTurma.getElementsByClassName('card-turma');
+        for(let c of todosC) c.classList.remove('selected');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function exibirDetalheTurma() {
+      viewAtual = 'detalhe';
+      document.getElementById('conteudo-selecao-turmas').style.display = 'none';
+      document.getElementById('area-resultados').style.display = 'block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     // --------------------------------------------------------------------------
@@ -1107,13 +1285,19 @@
     }
 
     function executarAcaoCard(t, card, gridTurma) {
-      mostrarResultado(''); 
       state.turmaId = t.id;
       state.turmaNome = t.nome;
       
       let todosC = gridTurma.getElementsByClassName('card-turma');
       for(let c of todosC) c.classList.remove('selected');
       card.classList.add('selected');
+
+      if (viewAtual !== 'detalhe') {
+        try { history.pushState({ view: 'detalhe' }, '', '#detalhe'); } catch(e){}
+        viewAtual = 'detalhe';
+      }
+
+      mostrarResultado('loading-inline');
 
       calcularDatas(); 
       if (state.modo === 'relatorio_geral') carregarRelatorioGeralMatriz();
@@ -1165,24 +1349,29 @@
     function mostrarResultado(idBloco) {
       document.querySelectorAll('.resultado-section').forEach(el => el.style.display = 'none');
       document.getElementById('loading-inline').style.display = 'none';
+      
       if (idBloco) {
-        const bloco = document.getElementById(idBloco);
-        bloco.style.display = 'block';
-        setTimeout(() => { bloco.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
+        document.getElementById('conteudo-selecao-turmas').style.display = 'none';
+        document.getElementById('area-resultados').style.display = 'block';
+        if (idBloco === 'loading-inline') {
+          document.getElementById('loading-inline').style.display = 'block';
+        } else {
+          const bloco = document.getElementById(idBloco);
+          if (bloco) bloco.style.display = 'block';
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        document.getElementById('area-resultados').style.display = 'none';
+        document.getElementById('conteudo-selecao-turmas').style.display = 'block';
       }
     }
 
     function resetarUI() {
-      state.turmaId = ""; state.turmaNome = ""; alteracoesNaoSalvas = false;
-      mostrarResultado(''); 
-      let todosC = document.getElementById('grid-turma').getElementsByClassName('card-turma');
-      for(let c of todosC) c.classList.remove('selected');
-      window.scrollTo({ top: 0, behavior: 'smooth' }); 
+      exibirPainelTurmasSemConfirmacao();
     }
 
     function voltarInicio() {
-      if (alteracoesNaoSalvas) mostrarConfirm("Deseja cancelar? Os dados não salvos serão perdidos.", resetarUI);
-      else resetarUI();
+      voltarParaTurmas();
     }
 
     // --------------------------------------------------------------------------
