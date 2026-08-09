@@ -366,7 +366,41 @@
       text-transform: uppercase; 
       letter-spacing: 0.5px;
     }
-    .badge-loading-card { display: inline-block; color: var(--secondary-text); font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+    .badge-loading-card { 
+      display: inline-flex; 
+      align-items: center; 
+      gap: 6px; 
+      background-color: var(--brand-light); 
+      color: var(--brand-color); 
+      border: 1px solid rgba(139, 92, 246, 0.25); 
+      padding: 4px 10px; 
+      border-radius: 20px; 
+      font-size: 10px; 
+      font-weight: 600; 
+      text-transform: uppercase; 
+      letter-spacing: 0.5px;
+    }
+    .badge-sem-aula-card {
+      display: inline-block;
+      background-color: #f1f5f9;
+      color: var(--secondary-text);
+      border: 1px solid var(--border-color);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .mini-spinner {
+      width: 10px;
+      height: 10px;
+      border: 2px solid var(--brand-color);
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
 
     /* ==========================================================================
        INDICADORES DE CARREGAMENTO & CABEÇALHOS DE ÁREA
@@ -940,6 +974,27 @@
     });
 
     window.addEventListener('popstate', function (event) {
+      const confirmModal = document.getElementById('confirm-modal');
+      if (confirmModal && confirmModal.style.display === 'flex') {
+        fecharConfirm(false);
+        try { history.pushState({ view: viewAtual }, '', '#' + viewAtual); } catch(e){}
+        return;
+      }
+
+      const customModal = document.getElementById('custom-modal');
+      if (customModal && customModal.style.display === 'flex') {
+        fecharModal();
+        try { history.pushState({ view: viewAtual }, '', '#' + viewAtual); } catch(e){}
+        return;
+      }
+
+      const addEstudanteModal = document.getElementById('modal-adicionar-estudante');
+      if (addEstudanteModal && addEstudanteModal.style.display === 'flex') {
+        fecharModalAdicionar();
+        try { history.pushState({ view: viewAtual }, '', '#' + viewAtual); } catch(e){}
+        return;
+      }
+
       const targetView = (event.state && event.state.view) ? event.state.view : 'login';
 
       if (viewAtual === 'detalhe' && targetView !== 'detalhe') {
@@ -1297,7 +1352,12 @@
           gridTurma.appendChild(card);
         });
         document.getElementById('bloco-turma').style.display = 'block';
-        if (state.modo === 'diario') carregarStatusDosCards();
+        if (state.modo === 'diario') {
+          carregarStatusDosCards();
+        } else {
+          const todosBadges = document.querySelectorAll('.status-container-card');
+          todosBadges.forEach(b => b.innerHTML = '');
+        }
       } else {
         gridTurma.innerHTML = '<span style="color:var(--secondary-text); font-size:14px; width:100%; font-weight:500; text-transform:uppercase;">Buscando turmas...</span>';
         document.getElementById('bloco-turma').style.display = 'block';
@@ -1325,31 +1385,107 @@
       else abrirRelatorioTurma(t.id);
     }
 
+    // Cache local e varredura de alterações em planilhas
+    let cacheStatusTurmas = {};
+
+    function carregarCacheDoStorage() {
+      try {
+        const raw = sessionStorage.getItem('cacheStatusTurmasFull');
+        if (raw) cacheStatusTurmas = JSON.parse(raw);
+      } catch(e){}
+    }
+
+    function salvarCacheNoStorage() {
+      try {
+        sessionStorage.setItem('cacheStatusTurmasFull', JSON.stringify(cacheStatusTurmas));
+      } catch(e){}
+    }
+
+    function obterStatusCache(dataFormatada, turmaId) {
+      if (!dataFormatada || !turmaId) return null;
+      carregarCacheDoStorage();
+      const entry = cacheStatusTurmas[turmaId];
+      if (entry && entry.data === dataFormatada) {
+        return entry.status;
+      }
+      return null;
+    }
+
+    function salvarStatusCache(dataFormatada, turmaId, status, lastUpdated) {
+      if (!dataFormatada || !turmaId) return;
+      carregarCacheDoStorage();
+      const prev = cacheStatusTurmas[turmaId] || {};
+      cacheStatusTurmas[turmaId] = {
+        status: status,
+        lastUpdated: lastUpdated !== undefined ? lastUpdated : (prev.lastUpdated || 0),
+        data: dataFormatada
+      };
+      salvarCacheNoStorage();
+    }
+
+    function renderizarBadgeStatusCard(divStatus, status) {
+      if (!divStatus) return;
+      if (status === 'Pendente') divStatus.innerHTML = `<span class="badge-alerta-card">Pendente</span>`;
+      else if (status === 'Realizada') divStatus.innerHTML = `<span class="badge-sucesso-card">Realizada</span>`;
+      else if (status === 'SEM AULA' || status === 'Sem Aula') divStatus.innerHTML = `<span class="badge-sem-aula-card">SEM AULA</span>`;
+      else divStatus.innerHTML = ``;
+    }
+
     function carregarStatusDosCards() {
       const todosBadges = document.querySelectorAll('.status-container-card');
-      todosBadges.forEach(b => b.innerHTML = `<span class="badge-loading-card">...</span>`);
+      if (!todosBadges || todosBadges.length === 0) return;
+
+      if (state.modo !== 'diario') {
+        todosBadges.forEach(b => b.innerHTML = '');
+        return;
+      }
 
       let dataUsada = new Date();
-      if(state.perfil === 'Supervisao' || state.perfil === 'Secretaria') {
-        let inputD = document.getElementById('input-data').value;
-        if(inputD) dataUsada = new Date(inputD + 'T12:00:00');
+      let inputD = document.getElementById('input-data') ? document.getElementById('input-data').value : '';
+      if (inputD && (state.perfil === 'Supervisao' || state.perfil === 'Secretaria')) {
+        dataUsada = new Date(inputD + 'T12:00:00');
       }
 
       let dataFormatadaLocal = formatarDataBR(dataUsada);
       let meses = ["JANEIRO", "FEVEREIRO", "MARÇO", "ABRIL", "MAIO", "JUNHO", "JULHO", "AGOSTO", "SETEMBRO", "OUTUBRO", "NOVEMBRO", "DEZEMBRO"];
       let mesExtensoLocal = meses[dataUsada.getMonth()];
 
-      google.script.run.withSuccessHandler(turmasStatus => {
-        turmasStatus.forEach(t => {
-          const divStatus = document.getElementById(`status-card-${t.id}`);
-          if(divStatus) {
-            if(t.status === 'Pendente') divStatus.innerHTML = `<span class="badge-alerta-card">Pendente</span>`;
-            else if (t.status === 'Realizada') divStatus.innerHTML = `<span class="badge-sucesso-card">Realizada</span>`;
-            else if (t.status === 'SEM AULA' || t.status === 'Sem Aula') divStatus.innerHTML = `<span class="badge-loading-card" style="color:var(--secondary-text);">SEM AULA</span>`;
-            else divStatus.innerHTML = ``;
-          }
-        });
-      }).getPainelMonitoramento(null, null, dataFormatadaLocal, mesExtensoLocal);
+      // 1. Exibe o indicador de verificação em todos os cards
+      carregarCacheDoStorage();
+      todosBadges.forEach(divStatus => {
+        if (state.perfil === 'Professor') {
+          divStatus.innerHTML = `<span class="badge-loading-card">...</span>`;
+        } else {
+          divStatus.innerHTML = `<span class="badge-loading-card"><span class="mini-spinner"></span> VERIFICANDO...</span>`;
+        }
+      });
+
+      const startTime = Date.now();
+
+      // 2. Varredura rápida no servidor e atualização após o tempo de verificação
+      google.script.run
+        .withSuccessHandler(turmasStatus => {
+          const elapsedTime = Date.now() - startTime;
+          const minDelay = state.perfil === 'Professor' ? 0 : Math.max(0, 650 - elapsedTime);
+
+          setTimeout(() => {
+            if (Array.isArray(turmasStatus)) {
+              turmasStatus.forEach(t => {
+                salvarStatusCache(dataFormatadaLocal, t.id, t.status, t.lastUpdated);
+                const divStatus = document.getElementById(`status-card-${t.id}`);
+                if (divStatus) {
+                  renderizarBadgeStatusCard(divStatus, t.status);
+                }
+              });
+            }
+          }, minDelay);
+        })
+        .withFailureHandler(err => {
+          todosBadges.forEach(b => {
+            if (b.innerHTML.includes('VERIFICANDO') || b.innerHTML.includes('...')) b.innerHTML = '';
+          });
+        })
+        .getPainelMonitoramento(null, null, dataFormatadaLocal, mesExtensoLocal, cacheStatusTurmas);
     }
 
     function calcularDatas() {
@@ -1491,6 +1627,14 @@
       google.script.run.withSuccessHandler(payload => {
            window.diasChamada = payload.datas || [];
            window.jaPossuiRegistro = !!payload.jaPossuiRegistro;
+           if (payload.jaPossuiRegistro) {
+             salvarStatusCache(dataFormatada, state.turmaId, 'Realizada');
+           } else if (payload.dataValida === false) {
+             salvarStatusCache(dataFormatada, state.turmaId, 'SEM AULA');
+           } else {
+             salvarStatusCache(dataFormatada, state.turmaId, 'Pendente');
+           }
+
            const dataCurtaLocal = payload.dataCurta || dataFormatada.substring(0, 5).trim();
            const colIdx = window.diasChamada.indexOf(dataCurtaLocal);
 
@@ -1649,6 +1793,7 @@
         .withSuccessHandler(res => {
           document.getElementById('btn-salvar').disabled = false;
           window.jaPossuiRegistro = true;
+          salvarStatusCache(dataFormatada, state.turmaId, 'Realizada');
           mostrarModal("SUCESSO!", res, () => { resetarUI(); carregarStatusDosCards(); }); 
         })
         .withFailureHandler(err => {
