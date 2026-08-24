@@ -1742,6 +1742,10 @@
            mostrarResultado('tela-chamada');
            alteracoesNaoSalvas = true;
 
+           try {
+             history.pushState({ chamadaEmAndamento: true }, "");
+           } catch(e) {}
+
            renderizarListaChamada();
 
            const alunosAtivos = dadosChamadaGeral.filter(a => !a.inativo);
@@ -2146,6 +2150,31 @@
         })
         .exportarRelatorioGeralPDF(state.turmaId, mesSelecionado, (typeof ROTULO_IDENTIFICADOR !== 'undefined' && ROTULO_IDENTIFICADOR) ? ROTULO_IDENTIFICADOR : 'SIMADE');
     }
+
+    // Intercepta o botão voltar do navegador / dispositivo (Android/iOS/PC) quando há chamada em andamento
+    window.addEventListener('popstate', function(event) {
+      if (alteracoesNaoSalvas) {
+        // Empurra o estado de volta para manter o usuário na tela até a confirmação
+        try {
+          history.pushState({ chamadaEmAndamento: true }, "");
+        } catch(e) {}
+
+        mostrarConfirm("Você tem um lançamento de chamada em andamento. Deseja realmente cancelar e voltar? As alterações não salvas serão perdidas.", () => {
+          alteracoesNaoSalvas = false;
+          exibirPainelTurmasSemConfirmacao();
+          carregarStatusDosCards();
+        });
+      }
+    });
+
+    // Alerta nativo de fechamento / recarregamento acidental de aba
+    window.addEventListener('beforeunload', function(e) {
+      if (alteracoesNaoSalvas) {
+        e.preventDefault();
+        e.returnValue = '';
+        return '';
+      }
+    });
   </script>
 </body>
 </html>
